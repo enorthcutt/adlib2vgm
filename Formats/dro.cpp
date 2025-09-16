@@ -66,7 +66,8 @@ bool CdroPlayer::load(const std::string &filename, const CFileProvider &fp)
 		return false;
 	}
 	int version = f->readInt(4);
-	if (version != 0x10000) {
+	// version is checked in CdroPlayer::load
+	if ((version >> 16) != 1) {
 		fp.close(f);
 		return false;
 	}
