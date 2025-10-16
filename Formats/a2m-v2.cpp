@@ -62,10 +62,10 @@ CPlayer *Ca2mv2Player::factory(Copl *newopl)
 
 Ca2mv2Player::Ca2mv2Player(Copl *newopl) : CPlayer(newopl)
 {
-    songinfo = new tSONGINFO();
-    instrinfo = new tINSTR_INFO();
-    eventsinfo = new tEVENTS_INFO();
-    ch = new tCHDATA();
+    songinfo = std::make_unique<tSONGINFO>();
+    instrinfo = std::make_unique<tINSTR_INFO>();
+    eventsinfo = std::make_unique<tEVENTS_INFO>();
+    ch = std::make_unique<tCHDATA>();
 }
 
 Ca2mv2Player::~Ca2mv2Player()
@@ -73,11 +73,6 @@ Ca2mv2Player::~Ca2mv2Player()
     arpvib_tables_free();
     patterns_free();
     instruments_free();
-
-    delete songinfo;
-    delete instrinfo;
-    delete eventsinfo;
-    delete ch;
 }
 
 bool Ca2mv2Player::update()
@@ -140,13 +135,11 @@ bool Ca2mv2Player::load(const std::string &filename, const CFileProvider &fp)
 
     // Read the whole file
     unsigned long size = fp.filesize(f);
-    char *tune = (char *)calloc(1, size);
-    f->readString(tune, size);
+    std::vector<char> tune(size);
+    f->readString(tune.data(), size);
     fp.close(f);
 
-    bool result = a2_import(tune, size);
-
-    free(tune);
+    bool result = a2_import(tune.data(), size);
 
     if (result)
         rewind(0);
@@ -320,7 +313,7 @@ tFMREG_TABLE *Ca2mv2Player::get_fmreg_table(uint8_t fmreg_ins)
 // event = pattern * (channels * rows) + ch * rows + row
 tADTRACK2_EVENT *Ca2mv2Player::get_event_p(int pattern, int channel, int row)
 {
-    static tADTRACK2_EVENT null_event = { 0 };
+    static tADTRACK2_EVENT null_event = {};
 
     return (
         pattern < eventsinfo->patterns
@@ -923,7 +916,7 @@ void Ca2mv2Player::init_macro_table(int chan, uint8_t note, uint8_t ins, uint16_
 
 void Ca2mv2Player::set_ins_data(uint8_t ins, int chan)
 {
-    static tINSTR_DATA zeroins = { 0 };
+    static tINSTR_DATA zeroins = {};
 
     if (ins == 0) return;
 
@@ -3033,7 +3026,7 @@ void Ca2mv2Player::done_irq()
 
 void Ca2mv2Player::init_buffers()
 {
-    memset(ch, 0, sizeof(*ch));
+    memset(ch.get(), 0, sizeof(tCHDATA));
 
     if (!lockvol) {
         memset(ch->volume_lock, 0, sizeof(ch->volume_lock));
@@ -3144,7 +3137,7 @@ void Ca2mv2Player::a2t_stop()
 /* Clean songinfo before importing a2t tune */
 void Ca2mv2Player::init_songdata()
 {
-    memset(songinfo, 0, sizeof(*songinfo));
+    memset(songinfo.get(), 0, sizeof(tSONGINFO));
     memset(songinfo->pattern_order, 0x80, sizeof(songinfo->pattern_order));
 
     IRQ_freq_shift = 0;
@@ -3945,7 +3938,7 @@ bool Ca2mv2Player::a2m_import(char *tune, unsigned long size)
     if (strncmp(header->id, "_A2module_", 10))
         return false;
 
-    memset(songinfo, 0, sizeof(*songinfo));
+    memset(songinfo.get(), 0, sizeof(tSONGINFO));
 
     memset(len, 0, sizeof(len));
 

@@ -38,6 +38,8 @@
 #include <string.h>
 #include <assert.h>
 #include <math.h>
+#include <memory>
+#include <vector>
 
 #include "player.h"
 #include "depack.h"
@@ -718,13 +720,13 @@ private:
 
     bool editor_mode = false; // true to allocate max resources
 
-    tSONGINFO *songinfo;
-    tINSTR_INFO *instrinfo;
+    std::unique_ptr<tSONGINFO> songinfo;
+    std::unique_ptr<tINSTR_INFO> instrinfo;
     unsigned int arpvib_count;
     tVIBRATO_TABLE **vibrato_table = 0;
     tARPEGGIO_TABLE **arpeggio_table = 0;
-    tEVENTS_INFO *eventsinfo;
-    tCHDATA *ch;
+    std::unique_ptr<tEVENTS_INFO> eventsinfo;
+    std::unique_ptr<tCHDATA> ch;
 
     // Timer
     int ticks, tickD, tickXF;

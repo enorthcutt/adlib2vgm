@@ -21,6 +21,7 @@
 #include "CommonIncludes.h"
 #include "VgmOpl.h"
 #include "Formats/Formats.h"
+#include "Formats/music21.h"
 #include "cxxopts.h"
 
 bool global_use_opl3;
@@ -133,6 +134,8 @@ std::map<std::string, struct format> format_list = {
                []{return std::make_unique<CsngPlayer>(&thisopl);} } },
 	{ "SOP", { "Note Sequencer v1.0 by sopepos",
                []{return std::make_unique<CsopPlayer>(&thisopl);} } },
+    { "M21", { "music21 supported formats",
+               []{return std::make_unique<Cmusic21Player>(&thisopl);} } },
 };
 
 int main(int argc, char **argv) {
@@ -241,6 +244,9 @@ int main(int argc, char **argv) {
 		bool success = false;
 		printf("file format '%s' not found\n", format.c_str());
 		for (auto detect : format_list) {
+			if (detect.first == "M21") {
+				continue;
+			}
 			printf("trying %s: %s\n", detect.first.c_str(), detect.second.name.c_str());
 			player = detect.second.player();
 			if (player->load(input_file, CProvider_Filesystem())) {
